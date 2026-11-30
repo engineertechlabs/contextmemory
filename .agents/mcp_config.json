@@ -1,0 +1,16 @@
+
+{
+  "mcpServers": {
+    "context-memory": {
+      "command": "/home/karthik/.local/bin/uv",
+      "args": [
+        "--directory",
+        "/home/karthik/Projects/contextmemory",
+        "run",
+        "context-memory",
+        "serve"
+      ],
+      "env": {}
+    }
+  }
+}

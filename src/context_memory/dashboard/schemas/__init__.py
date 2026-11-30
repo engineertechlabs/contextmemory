@@ -1,0 +1,1 @@
+"""Pydantic schemas for dashboard API responses."""

@@ -1,0 +1,6 @@
+{
+  "name": "context-memory",
+  "version": "0.1.0",
+  "description": "Local-first persistent project memory and context orchestration MCP.",
+  "mcpConfig": "mcp_config.json"
+}

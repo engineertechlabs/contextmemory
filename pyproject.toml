@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "context-memory-mcp"
+version = "0.1.0"
+description = "Local-first persistent memory MCP server for AI-powered software development agents"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "mcp>=1.0.0",
+    "typer>=0.12.0",
+    "watchdog>=4.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+context-memory = "context_memory.integrations.cli:app"
+context-memory-mcp = "context_memory.server.mcp_server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/context_memory"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

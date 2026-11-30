@@ -1,0 +1,1 @@
+"""Core context intelligence and project/memory/session management."""

@@ -1,0 +1,98 @@
+[storage]
+db_path = "~/.local/share/context-memory-mcp/memory.db"
+
+[indexing]
+max_file_size_bytes = 1048576
+summary_max_chars = 1500
+excluded_dirs = [
+    ".git",
+    ".hg",
+    ".svn",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "node_modules",
+    "dist",
+    "build",
+    "out",
+    ".output",
+    "target",
+    ".next",
+    ".nuxt",
+    ".turbo",
+    ".cache",
+    ".parcel-cache",
+    "coverage",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".tox",
+    ".idea",
+    ".vscode",
+    "__MACOSX",
+]
+excluded_files = [
+    ".env",
+    ".env.*",
+    "*.pem",
+    "*.key",
+    "*.p12",
+    "*.pfx",
+    "id_rsa",
+    "id_ed25519",
+    "*.tsbuildinfo",
+    "*.map",
+    "*.min.js",
+    "*.min.css",
+    "*.bundle.js",
+    "package-lock.json",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+    "Cargo.lock",
+    "poetry.lock",
+    "uv.lock",
+    "*.log",
+    "*.pyc",
+    "*.pyo",
+    "*.so",
+    "*.dylib",
+    "*.dll",
+    "*.exe",
+    "*.bin",
+    "*.sqlite",
+    "*.db",
+    "*.png",
+    "*.jpg",
+    "*.jpeg",
+    "*.gif",
+    "*.webp",
+    "*.ico",
+    "*.pdf",
+    "*.zip",
+    "*.tar",
+    "*.gz",
+    "*.tmp",
+    "*.swp",
+    "*.swx",
+    "*~",
+]
+
+[watcher]
+enabled = true
+debounce_seconds = 0.5
+reconciliation_interval_seconds = 60.0
+worker_count = 1
+sync_timeout_seconds = 5.0
+
+[retrieval]
+default_context_budget = 3000
+max_results_per_category = 10
+freshness_policy = "strict"
+
+[retrieval.category_weights]
+architecture = 0.17
+file_summaries = 0.33
+decisions = 0.17
+errors = 0.10
+constraints = 0.10
+additional = 0.13

@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Context Memory MCP — Project Intelligence Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css?v=8.0.1" />
+</head>
+<body>
+  <div class="layout">
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand">
+            <span class="brand-mark">CM</span>
+            <div class="brand-copy">
+              <div class="brand-title">Context Memory</div>
+              <div class="brand-sub">Local Intelligence MCP</div>
+            </div>
+          </div>
+          <div class="project-select-wrap">
+            <svg class="ui-icon ui-icon-muted" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1.5 3.5A1.5 1.5 0 0 1 3 2h3l1.3 1.5H13A1.5 1.5 0 0 1 14.5 5v7.5A1.5 1.5 0 0 1 13 14H3a1.5 1.5 0 0 1-1.5-1.5v-9Z"/></svg>
+            <select id="project-select" class="project-select" aria-label="Active project"></select>
+          </div>
+          <span id="project-select-meta" class="project-select-meta hidden"></span>
+          <h1 id="header-project-name" class="header-title hidden">No Project Selected</h1>
+          <span id="header-project-id" class="mono-pill hidden" title="Project ID">—</span>
+          <span id="header-sync-pill" class="status-pill status-muted">—</span>
+          <span id="header-inline-stats" class="header-inline-stats">—</span>
+        </div>
+        <div class="topbar-right">
+          <div class="global-search-box">
+            <svg class="ui-icon ui-icon-muted" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>
+            <input id="global-search-input" class="global-search-in" type="search" placeholder="Global search..." aria-label="Global search" />
+            <kbd class="search-kbd">Ctrl+K</kbd>
+          </div>
+          <div class="sys-status-pill" id="system-status-bar">
+            <span class="dot" id="system-dot"></span>
+            <span id="system-status-text">DB OK</span>
+          </div>
+          <span id="header-last-sync" class="meta-text mono-text hidden">Last sync: —</span>
+          <button id="btn-refresh" class="icon-btn" type="button" title="Refresh dashboard" aria-label="Refresh dashboard">
+            <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 1.8a4.2 4.2 0 0 0-4.2 4.2v2.4L2.5 10.2v1h11v-1l-1.3-1.8V6A4.2 4.2 0 0 0 8 1.8Z"/><path d="M6.6 12.2a1.4 1.4 0 0 0 2.8 0"/></svg>
+          </button>
+          <button id="btn-quick-settings" class="icon-btn" type="button" title="System Settings" aria-label="System Settings">
+            <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v1.6M8 12.9v1.6M2.9 3.9l1.1 1.1M12 13l1.1 1.1M1.5 8h1.6M12.9 8h1.6M2.9 12.1 4 11M12 5l1.1-1.1"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <nav class="module-nav" aria-label="Dashboard modules">
+        <button id="nav-overview" class="nav-item active" type="button" data-view="overview">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 6.8 8 2l6 4.8v6.7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6.8Z"/><path d="M6 14.5v-5h4v5"/></svg>
+          <span>Overview</span>
+        </button>
+        <button id="nav-architecture" class="nav-item" type="button" data-view="architecture">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="3" r="1.5"/><circle cx="3" cy="12.5" r="1.5"/><circle cx="13" cy="12.5" r="1.5"/><path d="M7.2 4.3 3.8 11.2M8.8 4.3l3.4 6.9M4.5 12.5h7"/></svg>
+          <span>Architecture</span>
+        </button>
+        <button id="nav-knowledge" class="nav-item" type="button" data-view="knowledge">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.2" y="2.5" width="11.6" height="9" rx="1.5"/><path d="M5 14l2.2-2.5H11"/><path d="M5 5.8h6M5 8.2h4"/></svg>
+          <span>Knowledge</span>
+        </button>
+        <button id="nav-decisions" class="nav-item" type="button" data-view="decisions">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2" width="11" height="12" rx="1.5"/><path d="M5.2 5.5h5.6M5.2 8h5.6M5.2 10.5h3.5"/></svg>
+          <span>Decisions</span>
+        </button>
+        <button id="nav-timeline" class="nav-item" type="button" data-view="timeline">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 3v10M6 4.5h7M6 8h5.5M6 11.5h7"/></svg>
+          <span>Timeline</span>
+        </button>
+        <button id="nav-agents" class="nav-item" type="button" data-view="agents">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="5.2" r="2.2"/><path d="M2 13.5a4 4 0 0 1 8 0"/><circle cx="11.5" cy="6" r="1.7"/><path d="M10.5 13.5a3.2 3.2 0 0 1 3.5-2.8"/></svg>
+          <span>Agents</span>
+        </button>
+        <button id="nav-consistency" class="nav-item" type="button" data-view="consistency">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 1.8 13.5 4v4.2c0 3.2-2.3 5.3-5.5 6-3.2-.7-5.5-2.8-5.5-6V4L8 1.8Z"/><path d="m5.6 8.2 1.6 1.6 3.2-3.4"/></svg>
+          <span>Consistency</span>
+        </button>
+        <button id="nav-analytics" class="nav-item" type="button" data-view="analytics">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5M7 4.8v2.4l1.5 1"/></svg>
+          <span>Search Analytics</span>
+        </button>
+        <button id="nav-system" class="nav-item" type="button" data-view="system">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v1.6M8 12.9v1.6M2.9 3.9l1.1 1.1M12 13l1.1 1.1M1.5 8h1.6M12.9 8h1.6M2.9 12.1 4 11M12 5l1.1-1.1"/></svg>
+          <span>System Settings</span>
+        </button>
+      </nav>
+
+      <main class="content">
+        <div id="banner-error" class="banner banner-error hidden" role="alert"></div>
+        <div id="banner-info" class="banner banner-info hidden" role="status"></div>
+
+        <div id="empty-state" class="empty-state hidden">
+          <h2>No Registered Projects</h2>
+          <p>Register a project with <code>context-memory init /path/to/project</code> or via MCP <code>project_initialize</code>, then refresh.</p>
+        </div>
+
+        <div id="overview-grid" class="overview-grid hidden">
+          <!-- Row 1: Hero Project Overview Banner -->
+          <section class="panel panel-wide ov-hero-card">
+            <div class="ov-hero-main">
+              <div class="ov-hero-emblem" aria-hidden="true">
+                <svg viewBox="0 0 64 64" fill="none">
+                  <path d="M32 10 54 21 32 32 10 21 32 10Z" fill="rgba(0,213,242,0.16)" stroke="#00D5F2" stroke-width="1.6"/>
+                  <path d="M10 31 32 42 54 31" stroke="#0EA5E9" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M10 41 32 52 54 41" stroke="#0284C7" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M32 17v8M28 21h8" stroke="#7DD3FC" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="ov-hero-copy">
+                <div class="ov-hero-eyebrow">Project Overview <span id="summary-type" class="mono-pill hidden"></span></div>
+                <h2 id="ov-hero-name" class="ov-hero-name">—</h2>
+                <div class="ov-hero-path-row">
+                  <span id="ov-hero-path" class="ov-hero-path">—</span>
+                  <span id="ov-hero-path-copy-slot"></span>
+                </div>
+                <div id="ov-hero-langs" class="tag-list"></div>
+              </div>
+            </div>
+
+            <div class="ov-hero-meta" id="project-summary-grid"></div>
+
+            <div class="ov-hero-health">
+              <div id="ov-health-ring" class="ov-health-ring is-ok" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 12.5 3 3 6-6.5"/></svg>
+              </div>
+              <div class="ov-health-copy">
+                <div class="ov-health-top">
+                  <span class="ov-health-title">Project Health</span>
+                  <span id="health-badge" class="status-pill status-muted">—</span>
+                </div>
+                <div id="ov-health-summary" class="ov-health-desc">No consistency warnings detected.</div>
+                <div id="health-warnings" class="warning-list hidden"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Row 2: 9-Card KPI Strip -->
+          <section class="ov-kpi-strip panel-wide" id="stats-grid"></section>
+
+          <!-- Row 3: Knowledge Distribution & Language Distribution -->
+          <section class="panel ov-panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <svg class="ui-icon ui-icon-cyan" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2 13.5 5v6L8 14l-5.5-3V5L8 2Z"/><path d="M8 5.5v5M5.5 8h5"/></svg>
+                <h2>Knowledge Distribution</h2>
+              </div>
+              <div class="ov-seg-toggle" role="group" aria-label="Knowledge mode">
+                <button id="know-mode-extracted" class="ov-seg-btn active" type="button">Extracted</button>
+                <button id="know-mode-total" class="ov-seg-btn" type="button">Total</button>
+              </div>
+              <span id="know-total" class="meta-text mono-text hidden"></span>
+            </div>
+            <div id="knowledge-summary-row" class="knowledge-summary-row hidden"></div>
+            <div id="knowledge-bars" class="ov-kbar-list"></div>
+          </section>
+
+          <section class="panel ov-panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <svg class="ui-icon ui-icon-cyan" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="4" cy="4" r="1.5"/><circle cx="12" cy="4" r="1.5"/><circle cx="8" cy="12" r="1.5"/><path d="M5.2 4.8 7.3 10.6M10.8 4.8 8.7 10.6"/></svg>
+                <h2>Language Distribution</h2>
+              </div>
+              <span id="lang-total" class="meta-text mono-text hidden"></span>
+            </div>
+            <div class="ov-lang-body">
+              <div id="language-donut" class="ov-lang-donut"></div>
+              <div id="language-bars" class="ov-lang-legend"></div>
+            </div>
+          </section>
+
+          <!-- Row 4: Indexing & Synchronization & Recent Activity -->
+          <section class="panel ov-panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <svg class="ui-icon ui-icon-cyan" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 1.8 13.5 4.8v6.4L8 14.2l-5.5-3V4.8L8 1.8Z"/><path d="M2.5 4.8 8 7.8l5.5-3M8 7.8v6.4"/></svg>
+                <h2>Indexing &amp; Synchronization</h2>
+              </div>
+              <button id="btn-sync" class="btn btn-outline-cyan btn-sm" type="button">Sync Now</button>
+            </div>
+            <div id="indexing-details" class="ov-sync-wrap"></div>
+          </section>
+
+          <section class="panel ov-panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <svg class="ui-icon ui-icon-cyan" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="11" height="11" rx="1.8"/><path d="M8 5.2v3l2 1.2"/></svg>
+                <h2>Recent Activity</h2>
+                <span id="activity-count" class="meta-text mono-text hidden"></span>
+              </div>
+              <button id="btn-view-timeline" class="btn btn-outline-cyan btn-sm" type="button">View Timeline →</button>
+            </div>
+            <div id="activity-list" class="ov-timeline-list"></div>
+            <div id="activity-footer" class="panel-footer hidden">
+              <button id="btn-load-more" class="btn btn-secondary btn-sm" type="button">Load more</button>
+            </div>
+          </section>
+
+          <!-- Row 5: Project Intelligence Graph Summary -->
+          <section class="panel panel-wide ov-panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <svg class="ui-icon ui-icon-cyan" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="3" r="1.5"/><circle cx="3" cy="12.5" r="1.5"/><circle cx="13" cy="12.5" r="1.5"/><path d="M7.2 4.3 3.8 11.2M8.8 4.3l3.4 6.9M4.5 12.5h7"/></svg>
+                <h2>Project Intelligence Graph</h2>
+                <span id="ov-graph-stats" class="meta-text mono-text">0 nodes · 0 edges</span>
+              </div>
+              <div class="know-stats-row">
+                <button id="ov-btn-open-arch" class="btn btn-secondary btn-sm" type="button">Architecture →</button>
+                <button id="ov-btn-open-know" class="btn btn-outline-cyan btn-sm" type="button">Explore Knowledge →</button>
+              </div>
+            </div>
+            <div class="ov-mini-graph-wrap">
+              <canvas id="ov-mini-canvas"></canvas>
+              <div id="ov-mini-tooltip" class="arch-tooltip hidden"></div>
+              <div id="ov-mini-empty" class="compact-empty arch-empty hidden">No knowledge graph relationships recorded yet.</div>
+            </div>
+          </section>
+        </div>
+
+        <div id="architecture-view" class="arch-view hidden">
+          <div class="arch-canvas-wrap arch-full-canvas">
+            <canvas id="arch-canvas"></canvas>
+
+            <div class="arch-float-controls">
+              <div class="graph-table-toggle" role="group" aria-label="Architecture graph mode">
+                <button id="arch-mode-overview" class="gt-btn active" type="button">Overview</button>
+                <button id="arch-mode-detailed" class="gt-btn" type="button">Detailed</button>
+              </div>
+              <input id="arch-search-input" class="arch-float-input" type="search" placeholder="Search module or symbol..." />
+              <select id="arch-lang-filter" class="arch-float-select" aria-label="Filter by language">
+                <option value="">All</option>
+                <option value="python">Python</option>
+                <option value="typescript">TypeScript</option>
+                <option value="javascript">JavaScript</option>
+                <option value="html">HTML</option>
+                <option value="css">CSS</option>
+              </select>
+              <select id="arch-framework-filter" class="arch-float-select hidden" aria-label="Filter by framework">
+                <option value="">All Frameworks</option>
+              </select>
+              <select id="arch-symbol-filter" class="arch-float-select hidden" aria-label="Filter by symbol type">
+                <option value="">All Symbols</option>
+              </select>
+              <button id="arch-btn-fit" class="btn btn-secondary btn-sm" type="button">Fit</button>
+              <button id="arch-btn-reset" class="btn btn-secondary btn-sm" type="button">Reset</button>
+            </div>
+
+            <div id="arch-detailed-legend" class="know-float-legend hidden">
+              <span id="arch-detailed-stats" class="mono-text">0 nodes · 0 edges</span>
+              <span class="know-leg-sep">|</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#818CF8"></span>Module</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#38BDF8"></span>File</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#00D5F2"></span>Class</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#A855F7"></span>Method</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#22C55E"></span>Function</span>
+              <span class="know-leg-dot" style="background:#EAB308"></span>Type
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#F97316"></span>HTML</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#EC4899"></span>CSS</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#14B8A6"></span>JS Var</span>
+            </div>
+
+            <div id="arch-banner" class="arch-banner hidden"></div>
+            <div id="arch-tooltip" class="arch-tooltip hidden"></div>
+            <div id="arch-empty" class="compact-empty arch-empty hidden">No dependency nodes match the current filter.</div>
+
+            <div class="arch-zoom-controls">
+              <button id="arch-zoom-in" class="btn btn-secondary btn-sm" type="button" title="Zoom in">+</button>
+              <button id="arch-zoom-out" class="btn btn-secondary btn-sm" type="button" title="Zoom out">−</button>
+            </div>
+
+            <aside id="arch-detail-panel" class="panel arch-detail-overlay hidden">
+              <div class="panel-header">
+                <h2 id="arch-detail-title">File Details</h2>
+                <button id="arch-detail-close" class="btn-copy" type="button">Close</button>
+              </div>
+              <div id="arch-detail-meta" class="kv-item"></div>
+              <div class="arch-detail-actions">
+                <button id="arch-btn-focus" class="btn btn-primary btn-sm" type="button">Focus Neighborhood</button>
+              </div>
+              <div id="arch-detail-summary" class="arch-detail-summary"></div>
+              <div class="arch-detail-section">
+                <div class="sidebar-label">Symbols</div>
+                <div id="arch-detail-symbols" class="tag-list"></div>
+              </div>
+              <div class="arch-detail-section">
+                <div class="sidebar-label">Outgoing Dependencies</div>
+                <div id="arch-detail-outgoing" class="dep-list"></div>
+              </div>
+              <div class="arch-detail-section">
+                <div class="sidebar-label">Incoming Dependents</div>
+                <div id="arch-detail-incoming" class="dep-list"></div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div id="knowledge-view" class="know-view hidden">
+          <div class="arch-canvas-wrap arch-full-canvas">
+            <canvas id="know-canvas"></canvas>
+
+            <div class="arch-float-controls know-float-controls">
+              <input id="know-search-input" class="arch-float-input" type="search" placeholder="Search knowledge..." />
+              <select id="know-category-filter" class="arch-float-select" aria-label="Filter by category">
+                <option value="">All Categories</option>
+                <option value="Architecture">Architecture</option>
+                <option value="Implementation">Implementation</option>
+                <option value="Constraints">Constraints</option>
+                <option value="Decisions">Decisions</option>
+                <option value="Dependencies">Dependencies</option>
+                <option value="Errors">Errors</option>
+              </select>
+              <select id="know-origin-filter" class="arch-float-select" aria-label="Filter by origin">
+                <option value="all">All Origins</option>
+                <option value="extracted">Extracted</option>
+                <option value="explicit">Explicit</option>
+              </select>
+              <select id="know-status-filter" class="arch-float-select" aria-label="Filter by status">
+                <option value="">All Statuses</option>
+                <option value="current">Current</option>
+                <option value="stale">Stale / Historical</option>
+                <option value="historical_decision">Historical decision</option>
+                <option value="stale_evidence">Stale evidence</option>
+              </select>
+              <button id="know-btn-fit" class="btn btn-secondary btn-sm" type="button">Fit</button>
+              <button id="know-btn-reset" class="btn btn-secondary btn-sm" type="button">Reset</button>
+              <button id="know-btn-new" class="btn btn-primary btn-sm" type="button">+ New Memory</button>
+              <button id="know-btn-list-toggle" class="btn btn-secondary btn-sm" type="button" title="Toggle compact list view">List</button>
+            </div>
+
+            <div id="know-float-legend" class="know-float-legend">
+              <span id="know-graph-stats" class="mono-text">0 nodes · 0 edges</span>
+              <span class="know-leg-sep">|</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#00D5F2"></span>Arch</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#38BDF8"></span>Impl</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#EAB308"></span>Const</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#F43F5E"></span>Dec</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#A855F7"></span>Dep</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#EF4444"></span>Err</span>
+              <span class="know-leg-sep">|</span>
+              <span class="know-leg-item"><span class="know-leg-ring"></span>Explicit</span>
+            </div>
+
+            <div id="know-banner" class="arch-banner hidden"></div>
+            <div id="know-tooltip" class="arch-tooltip hidden"></div>
+            <div id="know-empty" class="compact-empty arch-empty hidden">No knowledge entries match the current filter.</div>
+
+            <div class="arch-zoom-controls">
+              <button id="know-zoom-in" class="btn btn-secondary btn-sm" type="button" title="Zoom in">+</button>
+              <button id="know-zoom-out" class="btn btn-secondary btn-sm" type="button" title="Zoom out">−</button>
+            </div>
+
+            <aside id="know-list-drawer" class="panel know-list-overlay hidden">
+              <div class="panel-header">
+                <h2>Knowledge List</h2>
+                <button id="know-list-close" class="btn-copy" type="button">Close</button>
+              </div>
+              <div id="know-list" class="know-compact-list"></div>
+            </aside>
+
+            <aside id="know-inspector" class="panel arch-detail-overlay know-inspector hidden">
+              <div id="know-detail-view" class="know-inspector-body hidden">
+                <div class="panel-header">
+                  <h2 id="know-det-title">Details</h2>
+                  <button id="know-det-close" class="btn-copy" type="button">Close</button>
+                </div>
+                <div id="know-det-badges" class="tag-list"></div>
+                <div id="know-det-meta" class="kv-item"></div>
+                <div id="know-det-actions" class="know-det-actions hidden">
+                  <button id="know-btn-edit" class="btn btn-secondary btn-sm" type="button">Edit Memory</button>
+                  <button id="know-btn-delete" class="btn btn-secondary btn-sm know-btn-danger" type="button">Delete</button>
+                </div>
+                <div id="know-delete-confirm" class="know-delete-confirm hidden">
+                  <span class="meta-text">Delete this explicit memory permanently?</span>
+                  <div class="know-confirm-btns">
+                    <button id="know-btn-delete-yes" class="btn btn-primary btn-sm know-btn-danger-fill" type="button">Confirm Delete</button>
+                    <button id="know-btn-delete-no" class="btn btn-secondary btn-sm" type="button">Cancel</button>
+                  </div>
+                </div>
+                <div class="arch-detail-section">
+                  <div class="sidebar-label">Content</div>
+                  <pre id="know-det-content" class="know-content-full"></pre>
+                </div>
+                <div class="arch-detail-section">
+                  <div class="sidebar-label">Provenance &amp; Source Files</div>
+                  <div id="know-det-sources" class="dep-list"></div>
+                </div>
+                <div class="arch-detail-section">
+                  <div class="sidebar-label">Related Knowledge</div>
+                  <div id="know-det-related" class="dep-list"></div>
+                </div>
+                <div class="arch-detail-section">
+                  <div class="sidebar-label">Feedback</div>
+                  <div id="know-det-feedback" class="dep-list"></div>
+                </div>
+              </div>
+
+              <form id="know-form-view" class="know-inspector-body hidden">
+                <div class="panel-header">
+                  <h2 id="know-form-title">New Explicit Memory</h2>
+                  <button id="know-form-close" class="btn-copy" type="button">Cancel</button>
+                </div>
+                <label class="know-field">
+                  <span class="kv-label">Title</span>
+                  <input id="know-f-title" class="arch-input" type="text" required maxlength="240" placeholder="Short architectural or implementation title" />
+                </label>
+                <div class="know-field-row">
+                  <label class="know-field">
+                    <span class="kv-label">Category</span>
+                    <select id="know-f-category" class="project-select">
+                      <option value="Architecture">Architecture</option>
+                      <option value="Decisions">Decisions</option>
+                      <option value="Implementation">Implementation</option>
+                      <option value="Constraints">Constraints</option>
+                      <option value="Conventions">Conventions</option>
+                      <option value="Dependencies">Dependencies</option>
+                      <option value="Errors">Errors</option>
+                    </select>
+                  </label>
+                  <label class="know-field">
+                    <span class="kv-label">Importance (1–5)</span>
+                    <input id="know-f-importance" class="arch-input" type="number" min="1" max="5" value="3" />
+                  </label>
+                  <label class="know-field">
+                    <span class="kv-label">Confidence</span>
+                    <input id="know-f-confidence" class="arch-input" type="number" min="0" max="1" step="0.05" value="0.9" />
+                  </label>
+                </div>
+                <label id="know-f-sources-wrap" class="know-field">
+                  <span class="kv-label">Source File Paths (comma-separated, optional)</span>
+                  <input id="know-f-sources" class="arch-input" type="text" placeholder="src/app.py, README.md" />
+                </label>
+                <label class="know-field">
+                  <span class="kv-label">Content</span>
+                  <textarea id="know-f-content" class="arch-input know-textarea" rows="7" required placeholder="Detailed persistent memory content..."></textarea>
+                </label>
+                <label id="know-f-reason-wrap" class="know-field hidden">
+                  <span class="kv-label">Update Reason (optional)</span>
+                  <input id="know-f-reason" class="arch-input" type="text" maxlength="500" placeholder="Why this memory was updated" />
+                </label>
+                <div id="know-form-error" class="banner banner-error hidden"></div>
+                <div class="know-form-actions">
+                  <button id="know-f-submit" class="btn btn-primary" type="submit">Save Memory</button>
+                </div>
+              </form>
+            </aside>
+          </div>
+        </div>
+
+        <div id="decisions-view" class="know-view hidden">
+          <div class="explorer-top-bar">
+            <div class="explorer-top-left">
+              <h2 class="know-heading">Decisions Explorer</h2>
+              <span id="dec-project-pill" class="mono-pill">—</span>
+              <div class="know-stats-row">
+                <span id="dec-stat-total" class="mono-pill">0 total</span>
+                <span id="dec-stat-active" class="mono-pill">0 active</span>
+                <span id="dec-stat-historical" class="mono-pill">0 historical</span>
+                <span id="dec-stat-superseded" class="mono-pill">0 superseded</span>
+                <span id="dec-stat-conflicting" class="mono-pill">0 conflicting</span>
+                <span id="dec-stat-unverified" class="mono-pill">0 unverified</span>
+              </div>
+            </div>
+            <div class="explorer-top-right">
+              <button id="dec-btn-new" class="btn btn-primary btn-sm" type="button">+ New Decision</button>
+              <div id="dec-mode-toggle"></div>
+            </div>
+          </div>
+
+          <div id="dec-graph-stage" class="explorer-graph-stage arch-canvas-wrap">
+            <canvas id="dec-canvas"></canvas>
+            <div class="arch-float-controls know-float-controls">
+              <input id="dec-graph-search" class="arch-float-input" type="search" placeholder="Search decisions..." />
+              <select id="dec-graph-rel" class="arch-float-select" aria-label="Filter by relationship">
+                <option value="">All Relations</option>
+                <option value="supersedes">supersedes</option>
+                <option value="superseded_by">superseded_by</option>
+                <option value="conflicts_with">conflicts_with</option>
+                <option value="supports">supports</option>
+                <option value="derived_from">derived_from</option>
+                <option value="related_to">related_to</option>
+              </select>
+              <button id="dec-btn-fit" class="btn btn-secondary btn-sm" type="button">Fit</button>
+              <button id="dec-btn-reset" class="btn btn-secondary btn-sm" type="button">Reset</button>
+            </div>
+            <div id="dec-float-legend" class="know-float-legend">
+              <span id="dec-graph-stats" class="mono-text">0 nodes · 0 edges</span>
+              <span class="know-leg-sep">|</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#00D5F2"></span>Arch</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#38BDF8"></span>Tech</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#A855F7"></span>DB</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#22C55E"></span>Sec</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#EAB308"></span>Perf/Infra</span>
+              <span class="know-leg-sep">|</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#EF4444"></span>Conflict</span>
+              <span class="know-leg-item"><span class="know-leg-ring"></span>Superseded</span>
+            </div>
+            <div id="dec-banner" class="arch-banner hidden"></div>
+            <div id="dec-tooltip" class="arch-tooltip hidden"></div>
+            <div id="dec-empty" class="compact-empty arch-empty hidden">No decisions match the current filter.</div>
+            <div class="arch-zoom-controls">
+              <button id="dec-zoom-in" class="btn btn-secondary btn-sm" type="button" title="Zoom in">+</button>
+              <button id="dec-zoom-out" class="btn btn-secondary btn-sm" type="button" title="Zoom out">−</button>
+            </div>
+          </div>
+
+          <div id="dec-table-stage" class="explorer-table-stage hidden">
+            <section class="panel know-header">
+              <div class="know-tabs-row">
+                <div class="know-filter-inputs">
+                  <input id="dec-search-input" class="arch-input know-search" type="search" placeholder="Search decisions..." />
+                  <select id="dec-status-filter" class="project-select know-select" aria-label="Filter by status">
+                    <option value="">All statuses</option>
+                    <option value="active">Active</option>
+                    <option value="proposed">Proposed</option>
+                    <option value="historical">Historical</option>
+                    <option value="superseded">Superseded</option>
+                    <option value="conflicting">Conflicting</option>
+                    <option value="unverified">Unverified</option>
+                    <option value="rejected">Rejected</option>
+                  </select>
+                  <select id="dec-category-filter" class="project-select know-select" aria-label="Filter by category">
+                    <option value="">All categories</option>
+                    <option value="Architecture">Architecture</option>
+                    <option value="Technology Selection">Technology Selection</option>
+                    <option value="Database Design">Database Design</option>
+                    <option value="Security">Security</option>
+                    <option value="API Design">API Design</option>
+                    <option value="Performance">Performance</option>
+                    <option value="Infrastructure">Infrastructure</option>
+                    <option value="UI/UX">UI/UX</option>
+                    <option value="Development Process">Development Process</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <select id="dec-sort-select" class="project-select know-select" aria-label="Sort decisions">
+                    <option value="updated_desc">Recently updated</option>
+                    <option value="decided_desc">Decision date</option>
+                    <option value="relevance">Relevance</option>
+                    <option value="importance_desc">Importance</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <div id="dec-table-workspace" class="know-workspace">
+              <div class="know-list-col">
+                <div id="dec-state" class="compact-empty hidden"></div>
+                <div id="dec-list" class="know-list"></div>
+                <div id="dec-pagination" class="know-pagination hidden">
+                  <button id="dec-prev-page" class="btn btn-secondary btn-sm" type="button">Previous</button>
+                  <span id="dec-page-info" class="meta-text mono-text">Page 1</span>
+                  <button id="dec-next-page" class="btn btn-secondary btn-sm" type="button">Next</button>
+                </div>
+              </div>
+
+            <aside id="dec-inspector" class="panel know-inspector hidden">
+              <div id="dec-detail-view" class="know-inspector-body hidden">
+                <div class="panel-header">
+                  <h2 id="dec-det-title">Decision</h2>
+                  <button id="dec-det-close" class="btn-copy" type="button">Close</button>
+                </div>
+                <div id="dec-det-badges" class="tag-list"></div>
+                <div id="dec-det-meta" class="kv-item"></div>
+                <div id="dec-det-actions" class="dec-actions"></div>
+                <div id="dec-confirm-bar" class="know-delete-confirm hidden">
+                  <span id="dec-confirm-msg" class="meta-text"></span>
+                  <input id="dec-confirm-reason" class="arch-input" type="text" placeholder="Transition reason (optional)" />
+                  <div class="know-confirm-btns">
+                    <button id="dec-confirm-yes" class="btn btn-primary btn-sm" type="button">Confirm</button>
+                    <button id="dec-confirm-no" class="btn btn-secondary btn-sm" type="button">Cancel</button>
+                  </div>
+                </div>
+                <div class="arch-detail-section">
+                  <div class="sidebar-label">Decision Statement</div>
+                  <pre id="dec-det-statement" class="know-content-full"></pre>
+                </div>
+                <div id="dec-det-context-wrap" class="arch-detail-section hidden">
+                  <div class="sidebar-label">Context & Rationale</div>
+                  <div id="dec-det-context" class="arch-detail-summary"></div>
+                </div>
+                <div id="dec-det-alts-wrap" class="arch-detail-section hidden">
+                  <div class="sidebar-label">Alternatives Considered</div>
+                  <div id="dec-det-alts" class="dep-list"></div>
+                </div>
+                <div id="dec-det-csq-wrap" class="arch-detail-section hidden">
+                  <div class="sidebar-label">Consequences</div>
+                  <div id="dec-det-csq" class="arch-detail-summary"></div>
+                </div>
+                <div class="arch-detail-section">
+                  <div class="sidebar-label">Evidence & Affected Files</div>
+                  <div id="dec-det-sources" class="dep-list"></div>
+                </div>
+                <div class="arch-detail-section">
+                  <div class="sidebar-label">Supersession Chain & History</div>
+                  <div id="dec-det-chain" class="dec-chain"></div>
+                  <div id="dec-det-history" class="dep-list"></div>
+                </div>
+                <div class="arch-detail-section">
+                  <div class="sidebar-label">Relationships</div>
+                  <div id="dec-det-rels" class="dep-list"></div>
+                </div>
+              </div>
+
+              <form id="dec-form-view" class="know-inspector-body hidden">
+                <div class="panel-header">
+                  <h2 id="dec-form-title">New Decision</h2>
+                  <button id="dec-form-close" class="btn-copy" type="button">Cancel</button>
+                </div>
+                <label class="know-field">
+                  <span class="kv-label">Title</span>
+                  <input id="dec-f-title" class="arch-input" type="text" required maxlength="240" placeholder="Use SQLite FTS5 for local retrieval" />
+                </label>
+                <div class="know-field-row">
+                  <label class="know-field">
+                    <span class="kv-label">Category</span>
+                    <select id="dec-f-category" class="project-select">
+                      <option value="Architecture">Architecture</option>
+                      <option value="Technology Selection">Technology Selection</option>
+                      <option value="Database Design">Database Design</option>
+                      <option value="Security">Security</option>
+                      <option value="API Design">API Design</option>
+                      <option value="Performance">Performance</option>
+                      <option value="Infrastructure">Infrastructure</option>
+                      <option value="UI/UX">UI/UX</option>
+                      <option value="Development Process">Development Process</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </label>
+                  <label id="dec-f-status-wrap" class="know-field">
+                    <span class="kv-label">Status</span>
+                    <select id="dec-f-status" class="project-select">
+                      <option value="active">Active</option>
+                      <option value="proposed">Proposed</option>
+                      <option value="unverified">Unverified</option>
+                    </select>
+                  </label>
+                  <label class="know-field">
+                    <span class="kv-label">Importance</span>
+                    <input id="dec-f-importance" class="arch-input" type="number" min="1" max="5" value="4" />
+                  </label>
+                </div>
+                <label class="know-field">
+                  <span class="kv-label">Decision Statement</span>
+                  <textarea id="dec-f-statement" class="arch-input know-textarea" rows="4" required placeholder="What was decided..."></textarea>
+                </label>
+                <label class="know-field">
+                  <span class="kv-label">Problem Context</span>
+                  <textarea id="dec-f-context" class="arch-input know-textarea" rows="2" placeholder="Problem addressed and constraints..."></textarea>
+                </label>
+                <label class="know-field">
+                  <span class="kv-label">Rationale</span>
+                  <textarea id="dec-f-rationale" class="arch-input know-textarea" rows="2" placeholder="Why this option was chosen..."></textarea>
+                </label>
+                <label class="know-field">
+                  <span class="kv-label">Alternatives Considered (one per line)</span>
+                  <textarea id="dec-f-alts" class="arch-input know-textarea" rows="2" placeholder="PostgreSQL external server&#10;ChromaDB vector store"></textarea>
+                </label>
+                <label class="know-field">
+                  <span class="kv-label">Consequences / Trade-offs</span>
+                  <textarea id="dec-f-csq" class="arch-input know-textarea" rows="2" placeholder="Positive outcomes and known trade-offs..."></textarea>
+                </label>
+                <label id="dec-f-sources-wrap" class="know-field">
+                  <span class="kv-label">Evidence Source Paths (comma-separated)</span>
+                  <input id="dec-f-sources" class="arch-input" type="text" placeholder="src/storage/database.py" />
+                </label>
+                <div id="dec-form-error" class="banner banner-error hidden"></div>
+                <div class="know-form-actions">
+                  <button id="dec-f-submit" class="btn btn-primary" type="submit">Save Decision</button>
+                </div>
+              </form>
+            </aside>
+            </div>
+          </div>
+        </div>
+
+        <div id="timeline-view" class="know-view hidden">
+          <div class="explorer-top-bar">
+            <div class="explorer-top-left">
+              <h2 class="know-heading">Timeline Explorer</h2>
+              <span id="tl-project-pill" class="mono-pill">—</span>
+              <div class="know-stats-row">
+                <span id="tl-stat-total" class="mono-pill">0 events</span>
+                <span id="tl-stat-today" class="mono-pill">0 today</span>
+                <span id="tl-stat-files" class="mono-pill">0 file changes</span>
+                <span id="tl-stat-know" class="mono-pill">0 knowledge</span>
+                <span id="tl-stat-dec" class="mono-pill">0 decisions</span>
+                <span id="tl-stat-tasks" class="mono-pill">0 active tasks</span>
+                <span id="tl-stat-range" class="meta-text mono-text">Range: —</span>
+              </div>
+            </div>
+            <div class="explorer-top-right">
+              <div id="tl-mode-toggle"></div>
+            </div>
+          </div>
+
+          <div id="tl-graph-stage" class="explorer-graph-stage arch-canvas-wrap">
+            <canvas id="tl-canvas"></canvas>
+            <div class="arch-float-controls know-float-controls">
+              <input id="tl-graph-search" class="arch-float-input" type="search" placeholder="Search events..." />
+              <select id="tl-graph-cat" class="arch-float-select" aria-label="Filter by event category">
+                <option value="">All Categories</option>
+                <option value="files">Files</option>
+                <option value="knowledge">Knowledge</option>
+                <option value="decisions">Decisions</option>
+                <option value="agents">Agents</option>
+                <option value="tasks">Tasks</option>
+                <option value="sessions">Sessions</option>
+                <option value="dependencies">Dependencies</option>
+                <option value="warnings">Warnings</option>
+                <option value="synchronization">Synchronization</option>
+              </select>
+              <button id="tl-btn-fit" class="btn btn-secondary btn-sm" type="button">Fit</button>
+              <button id="tl-btn-reset" class="btn btn-secondary btn-sm" type="button">Reset</button>
+            </div>
+            <div id="tl-float-legend" class="know-float-legend">
+              <span id="tl-graph-stats" class="mono-text">0 events · 0 links</span>
+              <span class="know-leg-sep">|</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#38BDF8"></span>Files</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#00D5F2"></span>Knowledge</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#F43F5E"></span>Decisions</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#22C55E"></span>Sessions/Tasks</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#EAB308"></span>Warnings</span>
+            </div>
+            <div id="tl-banner" class="arch-banner hidden"></div>
+            <div id="tl-tooltip" class="arch-tooltip hidden"></div>
+            <div id="tl-empty" class="compact-empty arch-empty hidden">No timeline events match the current filter.</div>
+            <div class="arch-zoom-controls">
+              <button id="tl-zoom-in" class="btn btn-secondary btn-sm" type="button" title="Zoom in">+</button>
+              <button id="tl-zoom-out" class="btn btn-secondary btn-sm" type="button" title="Zoom out">−</button>
+            </div>
+          </div>
+
+          <div id="tl-table-stage" class="explorer-table-stage hidden">
+            <section class="panel know-header">
+              <div class="know-tabs-row">
+                <div class="know-filter-inputs">
+                  <input id="tl-search-input" class="arch-input know-search" type="search" placeholder="Search events, files, entities..." />
+                  <select id="tl-severity-filter" class="project-select know-select" aria-label="Filter by severity">
+                    <option value="">All severities</option>
+                    <option value="info">Info</option>
+                    <option value="warning">Warning</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                  </select>
+                  <select id="tl-origin-filter" class="project-select know-select" aria-label="Filter by origin">
+                    <option value="">All origins</option>
+                    <option value="filesystem_observed">Filesystem Observed</option>
+                    <option value="agent_reported">Agent Reported</option>
+                    <option value="system_generated">System Generated</option>
+                    <option value="user_initiated">User Initiated</option>
+                  </select>
+                  <input id="tl-date-from" class="arch-input tl-date-in" type="date" aria-label="From date" />
+                  <input id="tl-date-to" class="arch-input tl-date-in" type="date" aria-label="To date" />
+                  <select id="tl-sort-select" class="project-select know-select" aria-label="Sort timeline">
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="relevance">Relevance</option>
+                  </select>
+                  <button id="tl-btn-clear-entity" class="btn btn-secondary btn-sm hidden" type="button">Clear Entity Filter</button>
+                </div>
+              </div>
+
+              <div id="tl-category-pills" class="know-cat-pills"></div>
+            </section>
+
+            <div id="tl-table-workspace" class="know-workspace">
+              <div class="know-list-col">
+                <div id="tl-state" class="compact-empty hidden"></div>
+                <div id="tl-stream" class="tl-stream"></div>
+                <div id="tl-pagination" class="know-pagination hidden">
+                  <button id="tl-prev-page" class="btn btn-secondary btn-sm" type="button">Previous</button>
+                  <span id="tl-page-info" class="meta-text mono-text">Page 1</span>
+                  <button id="tl-next-page" class="btn btn-secondary btn-sm" type="button">Next</button>
+                </div>
+              </div>
+
+            <aside id="tl-inspector" class="panel know-inspector hidden">
+              <div class="know-inspector-body">
+                <div class="panel-header">
+                  <h2 id="tl-det-title">Event Details</h2>
+                  <button id="tl-det-close" class="btn-copy" type="button">Close</button>
+                </div>
+                <div id="tl-det-badges" class="tag-list"></div>
+                <div id="tl-det-meta" class="kv-item"></div>
+                <div id="tl-det-actions" class="dec-actions"></div>
+                <div class="arch-detail-section">
+                  <div class="sidebar-label">Description</div>
+                  <div id="tl-det-desc" class="arch-detail-summary"></div>
+                </div>
+                <div class="arch-detail-section">
+                  <div class="sidebar-label">Recorded Metadata & Evidence</div>
+                  <pre id="tl-det-meta-json" class="know-content-full"></pre>
+                </div>
+                <div class="arch-detail-section">
+                  <div class="sidebar-label">Entity History</div>
+                  <div id="tl-det-related" class="dep-list"></div>
+                </div>
+              </div>
+            </aside>
+            </div>
+          </div>
+        </div>
+
+        <div id="agents-view" class="know-view hidden">
+          <div class="explorer-top-bar">
+            <div class="explorer-top-left">
+              <h2 class="know-heading">Agent &amp; Session Explorer</h2>
+              <span id="ag-project-pill" class="mono-pill">—</span>
+              <div id="ag-stats" class="know-stats-row"></div>
+            </div>
+            <div class="explorer-top-right">
+              <div id="ag-mode-toggle"></div>
+            </div>
+          </div>
+
+          <div id="ag-graph-stage" class="explorer-graph-stage arch-canvas-wrap">
+            <canvas id="ag-canvas"></canvas>
+            <div class="arch-float-controls know-float-controls">
+              <input id="ag-graph-search" class="arch-float-input" type="search" placeholder="Search agents, sessions, tasks..." />
+              <select id="ag-graph-status" class="arch-float-select" aria-label="Filter by status">
+                <option value="">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="completed">Completed</option>
+                <option value="pending">Pending</option>
+                <option value="failed">Failed</option>
+              </select>
+              <button id="ag-btn-fit" class="btn btn-secondary btn-sm" type="button">Fit</button>
+              <button id="ag-btn-reset" class="btn btn-secondary btn-sm" type="button">Reset</button>
+            </div>
+            <div id="ag-float-legend" class="know-float-legend">
+              <span id="ag-graph-stats" class="mono-text">0 nodes · 0 edges</span>
+              <span class="know-leg-sep">|</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#818CF8"></span>Project</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#00D5F2"></span>Agent</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#22C55E"></span>Session</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#38BDF8"></span>Task</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#A855F7"></span>Handoff</span>
+            </div>
+            <div id="ag-banner" class="arch-banner hidden"></div>
+            <div id="ag-tooltip" class="arch-tooltip hidden"></div>
+            <div id="ag-empty" class="compact-empty arch-empty hidden">No agent or session activity recorded for this project.</div>
+            <div class="arch-zoom-controls">
+              <button id="ag-zoom-in" class="btn btn-secondary btn-sm" type="button" title="Zoom in">+</button>
+              <button id="ag-zoom-out" class="btn btn-secondary btn-sm" type="button" title="Zoom out">−</button>
+            </div>
+          </div>
+
+          <div id="ag-table-stage" class="explorer-table-stage hidden">
+            <section class="panel know-header">
+              <div class="know-tabs-row">
+                <div class="know-tabs" role="tablist" aria-label="Agent explorer sections">
+                  <button id="ag-tab-agents" class="know-tab active" type="button" data-section="agents">Agents</button>
+                  <button id="ag-tab-sessions" class="know-tab" type="button" data-section="sessions">Sessions</button>
+                  <button id="ag-tab-tasks" class="know-tab" type="button" data-section="tasks">Tasks</button>
+                  <button id="ag-tab-handoffs" class="know-tab" type="button" data-section="handoffs">Handoffs</button>
+                  <button id="ag-tab-activity" class="know-tab" type="button" data-section="activity">Activity</button>
+                </div>
+                <div class="know-filter-inputs">
+                  <input id="ag-search" class="arch-input know-search" type="search" placeholder="Search agents, sessions, tasks..." aria-label="Search agent explorer" />
+                  <select id="ag-status-filter" class="project-select know-select" aria-label="Filter by status">
+                    <option value="">All statuses</option>
+                  </select>
+                  <button id="ag-clear-filter" class="btn btn-secondary btn-sm hidden" type="button">Clear Context Filter</button>
+                </div>
+              </div>
+            </section>
+
+            <div id="ag-table-workspace" class="know-workspace">
+              <div class="know-list-col">
+                <div id="ag-state" class="compact-empty hidden"></div>
+                <div id="ag-list" class="know-list"></div>
+                <div id="ag-pagination" class="know-pagination hidden">
+                  <button id="ag-prev-page" class="btn btn-secondary btn-sm" type="button">Previous</button>
+                  <span id="ag-page-info" class="meta-text mono-text">Page 1</span>
+                  <button id="ag-next-page" class="btn btn-secondary btn-sm" type="button">Next</button>
+                </div>
+              </div>
+
+            <aside id="ag-inspector" class="panel know-inspector hidden">
+              <div class="know-inspector-body">
+                <div class="panel-header">
+                  <h2 id="ag-det-title">Details</h2>
+                  <button id="ag-det-close" class="btn-copy" type="button">Close</button>
+                </div>
+                <div id="ag-det-badges" class="tag-list"></div>
+                <div id="ag-det-meta" class="kv-item"></div>
+                <div id="ag-det-actions" class="dec-actions"></div>
+                <div id="ag-det-sections"></div>
+              </div>
+            </aside>
+            </div>
+          </div>
+        </div>
+
+        <div id="consistency-view" class="know-view hidden">
+          <div class="explorer-top-bar">
+            <div class="explorer-top-left">
+              <h2 class="know-heading">Consistency &amp; Project Health</h2>
+              <span id="con-health-pill" class="status-pill status-muted">—</span>
+              <div id="con-stats" class="know-stats-row"></div>
+            </div>
+            <div class="explorer-top-right">
+              <button id="con-btn-assess" class="btn btn-primary btn-sm" type="button">Run Health Assessment</button>
+              <div id="con-mode-toggle"></div>
+            </div>
+          </div>
+
+          <div id="con-graph-stage" class="explorer-graph-stage arch-canvas-wrap">
+            <canvas id="con-canvas"></canvas>
+            <div class="arch-float-controls know-float-controls">
+              <input id="con-graph-search" class="arch-float-input" type="search" placeholder="Search warnings, files, memories..." />
+              <select id="con-graph-severity" class="arch-float-select" aria-label="Filter by severity">
+                <option value="">All Severities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+              <select id="con-graph-type" class="arch-float-select" aria-label="Filter by category">
+                <option value="">All Categories</option>
+                <option value="broken_dependency">Broken Dependencies</option>
+                <option value="outdated_checkpoint">Outdated Checkpoints</option>
+                <option value="documentation_code_drift">Doc-Code Drift</option>
+                <option value="conflicting_decisions">Conflicting Decisions</option>
+                <option value="stale_knowledge">Stale Knowledge</option>
+                <option value="unverified_evidence">Unverified Evidence</option>
+              </select>
+              <button id="con-btn-fit" class="btn btn-secondary btn-sm" type="button">Fit</button>
+              <button id="con-btn-reset" class="btn btn-secondary btn-sm" type="button">Reset</button>
+            </div>
+            <div id="con-float-legend" class="know-float-legend">
+              <span id="con-graph-stats" class="mono-text">0 nodes · 0 edges</span>
+              <span class="know-leg-sep">|</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#EF4444"></span>Critical/Conflict</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#EAB308"></span>Warning/Stale</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#00D5F2"></span>Memory/Decision</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#38BDF8"></span>Source File</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#22C55E"></span>Verified</span>
+            </div>
+            <div id="con-banner" class="arch-banner hidden"></div>
+            <div id="con-tooltip" class="arch-tooltip hidden"></div>
+            <div id="con-empty" class="compact-empty arch-empty hidden">No consistency warnings or integrity issues found.</div>
+            <div class="arch-zoom-controls">
+              <button id="con-zoom-in" class="btn btn-secondary btn-sm" type="button" title="Zoom in">+</button>
+              <button id="con-zoom-out" class="btn btn-secondary btn-sm" type="button" title="Zoom out">−</button>
+            </div>
+          </div>
+
+          <div id="con-table-stage" class="explorer-table-stage hidden">
+            <section class="panel know-header">
+              <div class="know-tabs-row">
+                <div class="know-tabs" role="tablist" aria-label="Consistency sections">
+                  <button id="con-tab-overview" class="know-tab" type="button" data-section="overview">Health Overview</button>
+                  <button id="con-tab-warnings" class="know-tab active" type="button" data-section="warnings">Warnings</button>
+                  <button id="con-tab-knowledge" class="know-tab" type="button" data-section="knowledge">Knowledge Consistency</button>
+                  <button id="con-tab-history" class="know-tab" type="button" data-section="history">Health History</button>
+                </div>
+                <div class="know-filter-inputs">
+                  <input id="con-search" class="arch-input know-search" type="search" placeholder="Search warnings, files, evidence..." aria-label="Search consistency warnings" />
+                  <select id="con-severity" class="project-select know-select" aria-label="Filter by severity">
+                    <option value="">All severities</option>
+                    <option value="critical">Critical</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                  </select>
+                  <select id="con-type" class="project-select know-select" aria-label="Filter by category">
+                    <option value="">All categories</option>
+                    <option value="broken_dependency">Broken Dependencies</option>
+                    <option value="outdated_checkpoint">Outdated Checkpoints</option>
+                    <option value="documentation_code_drift">Doc-Code Drift</option>
+                    <option value="conflicting_decisions">Conflicting Decisions</option>
+                    <option value="stale_knowledge">Stale Knowledge</option>
+                    <option value="unverified_evidence">Unverified Evidence</option>
+                  </select>
+                  <select id="con-status" class="project-select know-select" aria-label="Filter by status">
+                    <option value="active">Active (Open/Ack/Reopened)</option>
+                    <option value="">All statuses</option>
+                    <option value="open">Open</option>
+                    <option value="acknowledged">Acknowledged</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="dismissed">Dismissed</option>
+                    <option value="reopened">Reopened</option>
+                  </select>
+                  <select id="con-sort" class="project-select know-select" aria-label="Sort warnings">
+                    <option value="severity">Severity</option>
+                    <option value="confidence">Confidence</option>
+                    <option value="newest">Newest first</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <div id="con-table-workspace" class="know-workspace">
+              <div class="know-list-col">
+                <div id="con-state" class="compact-empty hidden"></div>
+                <div id="con-list" class="know-list"></div>
+                <div id="con-pagination" class="know-pagination hidden">
+                  <button id="con-prev-page" class="btn btn-secondary btn-sm" type="button">Previous</button>
+                  <span id="con-page-info" class="meta-text mono-text">Page 1</span>
+                  <button id="con-next-page" class="btn btn-secondary btn-sm" type="button">Next</button>
+                </div>
+              </div>
+
+            <aside id="con-inspector" class="panel know-inspector hidden">
+              <div class="know-inspector-body">
+                <div class="panel-header">
+                  <h2 id="con-det-title">Warning Details</h2>
+                  <button id="con-det-close" class="btn-copy" type="button">Close</button>
+                </div>
+                <div id="con-det-badges" class="tag-list"></div>
+                <div id="con-det-meta" class="kv-item"></div>
+                <div id="con-det-actions" class="dec-actions"></div>
+                <div id="con-det-sections"></div>
+              </div>
+            </aside>
+            </div>
+          </div>
+        </div>
+
+        <div id="analytics-view" class="know-view hidden">
+          <div class="explorer-top-bar">
+            <div class="explorer-top-left">
+              <h2 class="know-heading">Search Analytics &amp; Retrieval Observatory</h2>
+              <span id="an-project-pill" class="mono-pill">—</span>
+              <div id="an-stats" class="know-stats-row"></div>
+            </div>
+            <div class="explorer-top-right">
+              <button id="an-btn-diag" class="btn btn-primary btn-sm" type="button">Run Diagnostic</button>
+              <div id="an-mode-toggle"></div>
+            </div>
+          </div>
+
+          <div id="an-graph-stage" class="explorer-graph-stage arch-canvas-wrap">
+            <canvas id="an-canvas"></canvas>
+            <div class="arch-float-controls know-float-controls">
+              <input id="an-graph-search" class="arch-float-input" type="search" placeholder="Search queries or run diagnostic..." />
+              <select id="an-graph-outcome" class="arch-float-select" aria-label="Filter by outcome">
+                <option value="">All Outcomes</option>
+                <option value="success">Successful</option>
+                <option value="empty">Empty</option>
+                <option value="failed">Failed</option>
+              </select>
+              <select id="an-graph-cache" class="arch-float-select" aria-label="Filter by cache status">
+                <option value="">All Cache</option>
+                <option value="hit">Cache Hit</option>
+                <option value="miss">Cache Miss</option>
+              </select>
+              <button id="an-btn-fit" class="btn btn-secondary btn-sm" type="button">Fit</button>
+              <button id="an-btn-reset" class="btn btn-secondary btn-sm" type="button">Reset</button>
+            </div>
+            <div id="an-float-legend" class="know-float-legend">
+              <span id="an-graph-stats" class="mono-text">0 nodes · 0 edges</span>
+              <span class="know-leg-sep">|</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#00D5F2"></span>Query (Success)</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#EAB308"></span>Query (Empty)</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#EF4444"></span>Query (Failed)</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#A855F7"></span>Intent</span>
+              <span class="know-leg-item"><span class="know-leg-dot" style="background:#22C55E"></span>Context Package / Hit</span>
+            </div>
+            <div id="an-banner" class="arch-banner hidden"></div>
+            <div id="an-tooltip" class="arch-tooltip hidden"></div>
+            <div id="an-empty" class="compact-empty arch-empty hidden">No retrieval history or analytics data recorded yet.</div>
+            <div class="arch-zoom-controls">
+              <button id="an-zoom-in" class="btn btn-secondary btn-sm" type="button" title="Zoom in">+</button>
+              <button id="an-zoom-out" class="btn btn-secondary btn-sm" type="button" title="Zoom out">−</button>
+            </div>
+          </div>
+
+          <div id="an-table-stage" class="explorer-table-stage hidden">
+            <section class="panel know-header">
+              <div class="know-tabs-row">
+                <div class="know-tabs" role="tablist" aria-label="Analytics sections">
+                  <button id="an-tab-overview" class="know-tab" type="button" data-section="overview">Overview</button>
+                  <button id="an-tab-retrievals" class="know-tab active" type="button" data-section="retrievals">Retrieval History</button>
+                  <button id="an-tab-quality" class="know-tab" type="button" data-section="quality">Search Quality</button>
+                  <button id="an-tab-packages" class="know-tab" type="button" data-section="packages">Context Packages</button>
+                  <button id="an-tab-performance" class="know-tab" type="button" data-section="performance">Performance &amp; Tokens</button>
+                </div>
+                <div class="know-filter-inputs">
+                  <input id="an-search" class="arch-input know-search" type="search" placeholder="Search queries or run diagnostic..." aria-label="Search retrievals or diagnostic query" />
+                  <select id="an-outcome" class="project-select know-select" aria-label="Filter by outcome">
+                    <option value="">All outcomes</option>
+                    <option value="success">Successful</option>
+                    <option value="empty">Empty</option>
+                    <option value="failed">Failed</option>
+                  </select>
+                  <select id="an-cache" class="project-select know-select" aria-label="Filter by cache status">
+                    <option value="">All cache</option>
+                    <option value="hit">Cache hit</option>
+                    <option value="miss">Cache miss</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <div id="an-table-workspace" class="know-workspace">
+              <div class="know-list-col">
+                <div id="an-state" class="compact-empty hidden"></div>
+                <div id="an-list" class="know-list"></div>
+                <div id="an-pagination" class="know-pagination hidden">
+                  <button id="an-prev-page" class="btn btn-secondary btn-sm" type="button">Previous</button>
+                  <span id="an-page-info" class="meta-text mono-text">Page 1</span>
+                  <button id="an-next-page" class="btn btn-secondary btn-sm" type="button">Next</button>
+                </div>
+              </div>
+
+            <aside id="an-inspector" class="panel know-inspector hidden">
+              <div class="know-inspector-body">
+                <div class="panel-header">
+                  <h2 id="an-det-title">Retrieval Details</h2>
+                  <button id="an-det-close" class="btn-copy" type="button">Close</button>
+                </div>
+                <div id="an-det-badges" class="tag-list"></div>
+                <div id="an-det-meta" class="kv-item"></div>
+                <div id="an-det-actions" class="dec-actions"></div>
+                <div id="an-det-sections"></div>
+              </div>
+            </aside>
+            </div>
+          </div>
+        </div>
+
+        <div id="system-view" class="know-view hidden">
+          <section class="panel know-header">
+            <div class="know-header-top">
+              <div class="know-title-group">
+                <h2 class="know-heading">System Settings &amp; Runtime Operations</h2>
+                <span id="sys-profile-pill" class="mono-pill">local-first</span>
+              </div>
+              <div id="sys-stats" class="know-stats-row"></div>
+            </div>
+
+            <div class="know-tabs-row">
+              <div class="know-tabs" role="tablist" aria-label="System settings sections">
+                <button class="know-tab active" type="button" data-section="general">General</button>
+                <button class="know-tab" type="button" data-section="runtime">Runtime &amp; Services</button>
+                <button class="know-tab" type="button" data-section="projects">Projects</button>
+                <button class="know-tab" type="button" data-section="indexing">Indexing &amp; Watcher</button>
+                <button class="know-tab" type="button" data-section="integrations">Integrations</button>
+                <button class="know-tab" type="button" data-section="retrieval">Retrieval Config</button>
+                <button class="know-tab" type="button" data-section="storage">Storage &amp; DB</button>
+                <button class="know-tab" type="button" data-section="privacy">Privacy &amp; Retention</button>
+                <button class="know-tab" type="button" data-section="backups">Backups &amp; Maintenance</button>
+                <button class="know-tab" type="button" data-section="diagnostics">Diagnostics</button>
+              </div>
+            </div>
+          </section>
+
+          <div id="sys-state" class="compact-empty hidden"></div>
+          <div id="sys-body" class="know-list"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/static/architecture.js?v=7.2.3"></script>
+  <script src="/static/graph_shared.js?v=1.0.0"></script>
+  <script src="/static/knowledge.js?v=8.1.1"></script>
+  <script src="/static/decisions.js?v=7.4.0"></script>
+  <script src="/static/timeline.js?v=7.5.0"></script>
+  <script src="/static/agents.js?v=7.6.0"></script>
+  <script src="/static/consistency.js?v=7.7.0"></script>
+  <script src="/static/analytics.js?v=7.8.0"></script>
+  <script src="/static/settings.js?v=7.9.0"></script>
+  <script src="/static/app.js?v=8.0.1"></script>
+</body>
+</html>
